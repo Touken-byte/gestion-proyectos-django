@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Tarea - Sistema de Proyectos{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold">Editar Tarea: {{ task.name }}</h1>
+        <a href="{% url 'projects:tasks.index' %}" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
+            Volver
+        </a>
+    </div>
+
+    <!-- Bloque global de errores -->
+    {% if form.errors %}
+        <div class="mb-4 p-4 bg-red-100 text-red-800 rounded-lg">
+            <ul class="list-disc list-inside">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>❌ {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <li>❌ {{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <!-- Mensaje de error específico para subtareas pendientes -->
+    {% if error_message %}
+        <div class="mb-4 p-4 bg-red-100 text-red-800 rounded-lg">
+            ❌ {{ error_message }}
+        </div>
+    {% endif %}
+
+    <div class="bg-white shadow-md rounded-lg p-6">
+        <form method="POST" action="{% url 'projects:tasks.update' task.id %}">
+            {% csrf_token %}
+
+            <!-- Nombre de la Tarea -->
+            <div class="mb-4">
+                <label for="id_name" class="block text-sm font-medium text-gray-700">Nombre de la Tarea</label>
+                <input type="text" name="name" id="id_name" 
+                       value="{{ form.name.value|default:task.name }}" 
+                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" 
+                       placeholder="Ingrese el nombre de la tarea" required>
+                {% if form.name.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.name.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Descripción -->
+            <div class="mb-4">
+                <label for="id_description" class="block text-sm font-medium text-gray-700">Descripción</label>
+                <textarea name="description" id="id_description" rows="4"
+                          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" 
+                          placeholder="Describe los detalles de la tarea">{{ form.description.value|default:task.description }}</textarea>
+                {% if form.description.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.description.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Proyecto -->
+            <div class="mb-4">
+                <label for="id_project_id" class="block text-sm font-medium text-gray-700">Proyecto</label>
+                <select name="project_id" id="id_project_id" required
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    <option value="">Seleccione un proyecto</option>
+                    {% for project_item in projects %}
+                        <option value="{{ project_item.id }}"
+                            {% if form.project_id.value|default:task.project_id == project_item.id %}selected{% endif %}>
+                            {{ project_item.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+                {% if form.project_id.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.project_id.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Tarea Padre -->
+            <div class="mb-4">
+                <label for="id_parent_task_id" class="block text-sm font-medium text-gray-700">Tarea Padre</label>
+                <select name="parent_task_id" id="id_parent_task_id"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    <option value="">Seleccione una tarea padre</option>
+                    {% for task_item in tasks %}
+                        <option value="{{ task_item.id }}" {% if form.parent_task_id.value|default:task.parent_task_id == task_item.id %}selected{% endif %}>
+                            {{ task_item.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+                {% if form.parent_task_id.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.parent_task_id.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Estado -->
+            <div class="mb-4">
+                <label for="id_status" class="block text-sm font-medium text-gray-700">Estado</label>
+                <select name="status" id="id_status" required
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 {% if task.subtasks.count > 0 and not task.parent_task %}bg-yellow-50 border-yellow-300{% endif %}"
+                        {% if task.subtasks.count > 0 and not task.parent_task %}onchange="checkSubtasks(this)"{% endif %}>
+                    <option value="pending" {% if form.status.value|default:task.status == 'pending' %}selected{% endif %}>Pendiente</option>
+                    <option value="in_progress" {% if form.status.value|default:task.status == 'in_progress' %}selected{% endif %}>En Progreso</option>
+                    <option value="completed" {% if form.status.value|default:task.status == 'completed' %}selected{% endif %}>Completada</option>
+                </select>
+                
+                <!-- Información sobre subtareas pendientes -->
+                {% if task.subtasks.count > 0 and not task.parent_task %}
+                    <div class="mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                        <p class="text-yellow-800 text-sm flex items-center">
+                            <span class="text-lg mr-2">⚠️</span>
+                            <strong>Esta tarea principal tiene {{ task.subtasks.count }} subtarea(s) pendiente(s).</strong>
+                            <br>No podrás marcarla como "Completada" hasta que todas las subtareas estén completadas.
+                        </p>
+                    </div>
+                {% endif %}
+                
+                {% if form.status.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.status.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Fecha Límite -->
+            <div class="mb-4">
+                <label for="id_due_date" class="block text-sm font-medium text-gray-700">Fecha Límite</label>
+                <input type="date" name="due_date" id="id_due_date" 
+                       value="{{ form.due_date.value|default:task.due_date|date:'Y-m-d' }}"
+                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                {% if form.due_date.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.due_date.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Asignar Empleados -->
+            <div class="mb-6">
+                <label for="id_employee_ids" class="block text-sm font-medium text-gray-700">Asignar Empleados</label>
+                <select name="employee_ids" id="id_employee_ids" multiple
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    {% for employee in employees %}
+                        <option value="{{ employee.id }}" 
+                            {% if employee.id in form.employee_ids.value|default:task_employee_ids %}selected{% endif %}>
+                            {{ employee.name }} ({{ employee.role }})
+                        </option>
+                    {% endfor %}
+                </select>
+                <p class="mt-1 text-sm text-gray-500">Mantenga presionado Ctrl (Cmd en Mac) para seleccionar múltiples empleados</p>
+                {% if form.employee_ids.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.employee_ids.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Botones -->
+            <div class="flex justify-end space-x-4">
+                <a href="{% url 'projects:tasks.index' %}" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
+                    Cancelar
+                </a>
+                <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                    Actualizar Tarea
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+function checkSubtasks(selectElement) {
+    if (selectElement.value === 'completed') {
+        alert('⚠️ No puedes marcar esta tarea como completada porque tiene subtareas pendientes. Completa primero todas las subtareas.');
+        selectElement.value = '{{ form.status.value|default:task.status }}';
+    }
+}
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Seleccionar Tipo - Sistema de Proyectos{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold">¿Qué deseas crear?</h1>
+        <a href="{% url 'projects:tasks.index' %}" 
+           class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
+            ⬅️ Volver
+        </a>
+    </div>
+
+    <div class="bg-white shadow-md rounded-lg p-8 text-center">
+        <h2 class="text-xl font-semibold mb-6">Selecciona una opción</h2>
+        
+        <div class="flex flex-col md:flex-row justify-center gap-6">
+            <a href="{% url 'projects:tasks.create' %}?type=task" 
+               class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-lg shadow-md transition duration-200">
+                ➕ Crear Tarea Principal
+            </a>
+
+            <a href="{% url 'projects:tasks.create' %}?type=subtask" 
+               class="bg-green-500 hover:bg-green-700 text-white font-bold py-4 px-8 rounded-lg shadow-md transition duration-200">
+                🧩 Crear Subtarea
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

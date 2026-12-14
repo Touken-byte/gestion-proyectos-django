@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Proyecto - Sistema de Proyectos{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+    <div class="max-w-3xl mx-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold text-gray-900">✏️ Editar Proyecto</h1>
+            <div class="flex gap-2">
+                <a href="{% url 'projects:tasks.create' %}?project_id={{ project.id }}" 
+                   class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Crear Tarea
+                </a>
+                <a href="{% url 'projects:projects.index' %}" 
+                   class="inline-flex items-center px-4 py-2 bg-gray-800 text-white rounded-md hover:bg-gray-700">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                    Volver
+                </a>
+            </div>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                {% if message.tags == 'success' %}
+                    <div class="alert-success">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <svg class="h-5 w-5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </div>
+                            <div class="ml-3">
+                                <h3 class="text-sm font-medium text-green-800">{{ message }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <form method="POST">
+                {% csrf_token %}
+                {% include 'projects/form.html' %}
+
+                <div class="mt-6 flex justify-end space-x-3">
+                    <a href="{% url 'projects:projects.index' %}" 
+                       class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200">
+                        Cancelar
+                    </a>
+                    <button type="submit" 
+                            class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const startDate = document.getElementById('id_start_date');
+    const endDate = document.getElementById('id_expected_end_date');
+    const leaderId = document.getElementById('id_leader_id');
+    const members = document.getElementById('id_members');
+    
+    if (startDate && endDate) {
+        startDate.addEventListener('change', function() {
+            endDate.min = this.value;
+        });
+    }
+
+    if (leaderId && members) {
+        members.addEventListener('change', function() {
+            const selectedLeader = leaderId.value;
+            const selectedMembers = Array.from(this.selectedOptions).map(option => option.value);
+            
+            if (selectedLeader && !selectedMembers.includes(selectedLeader)) {
+                const option = new Option(
+                    leaderId.options[leaderId.selectedIndex].text,
+                    selectedLeader,
+                    false,
+                    true
+                );
+                this.add(option);
+            }
+        });
+
+        leaderId.addEventListener('change', function() {
+            const selectedLeader = this.value;
+            if (selectedLeader) {
+                let exists = false;
+                Array.from(members.options).forEach(memberOption => {
+                    if (memberOption.value === selectedLeader) {
+                        memberOption.selected = true;
+                        exists = true;
+                    }
+                });
+
+                if (!exists) {
+                    const option = this.options[this.selectedIndex].cloneNode(true);
+                    members.add(option);
+                    option.selected = true;
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'auth/guest_layout.html' %}
+
+{% block guest_content %}
+<div class="mb-4 text-muted">
+    <p>¡Gracias por registrarse! Antes de comenzar, ¿podría verificar su dirección de correo electrónico haciendo clic en el enlace que le acabamos de enviar? Si no recibió el correo, con gusto le enviaremos otro.</p>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        {% if 'verification-link-sent' in message.tags %}
+            <div class="alert alert-success mb-4">
+                Se ha enviado un nuevo enlace de verificación a la dirección de correo electrónico que proporcionó durante el registro.
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<div class="mt-4 d-flex justify-content-between">
+    <form method="POST" action="{% url 'projects:verification.send' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">
+            Reenviar Correo de Verificación
+        </button>
+    </form>
+
+    <form method="POST" action="{% url 'projects:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary">
+            Cerrar Sesión
+        </button>
+    </form>
+</div>
+{% endblock %} 

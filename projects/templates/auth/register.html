@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Registro</title>
+</head>
+<body>
+    <h1>Registrarse</h1>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Registrarse</button>
+    </form>
+    
+    <p><a href="{% url 'projects:login' %}">¿Ya tienes cuenta? Inicia sesión</a></p>
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Registrarse</h4>
+                </div>
+
+                <div class="card-body">
+                    <form method="POST" action="{% url 'projects:register' %}">
+                        {% csrf_token %}
+
+                        <div class="row mb-3">
+                            <label for="name" class="col-md-4 col-form-label text-md-end">Nombre</label>
+
+                            <div class="col-md-6">
+                                <input id="name" type="text" class="form-control {% if form.errors.name %}is-invalid{% endif %}"
+                                       name="name" value="{{ form.name.value|default:'' }}" 
+                                       required autocomplete="name" autofocus>
+
+                                {% if form.errors.name %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.errors.name %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="email" class="col-md-4 col-form-label text-md-end">Correo Electrónico</label>
+
+                            <div class="col-md-6">
+                                <input id="email" type="email" class="form-control {% if form.errors.email %}is-invalid{% endif %}"
+                                       name="email" value="{{ form.email.value|default:'' }}" 
+                                       required autocomplete="email">
+
+                                {% if form.errors.email %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.errors.email %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="password" class="col-md-4 col-form-label text-md-end">Contraseña</label>
+
+                            <div class="col-md-6">
+                                <input id="password" type="password" class="form-control {% if form.errors.password1 %}is-invalid{% endif %}"
+                                       name="password1" required autocomplete="new-password">
+
+                                {% if form.errors.password1 %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.errors.password1 %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="password-confirm" class="col-md-4 col-form-label text-md-end">Confirmar Contraseña</label>
+
+                            <div class="col-md-6">
+                                <input id="password-confirm" type="password" class="form-control"
+                                       name="password2" required autocomplete="new-password">
+                            </div>
+                        </div>
+
+                        <div class="row mb-0">
+                            <div class="col-md-6 offset-md-4">
+                                <button type="submit" class="btn btn-primary">
+                                    Registrarse
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Link para volver al login -->
+                        <div class="row mt-3">
+                            <div class="col-md-6 offset-md-4">
+                                <a class="btn btn-link" href="{% url 'projects:login' %}">
+                                    ¿Ya tienes cuenta? Inicia sesión aquí
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+</body>
+</html>

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Verificar Su Dirección de Correo Electrónico</h4>
+                </div>
+
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            {% if 'resent' in message.tags %}
+                                <div class="alert alert-success" role="alert">
+                                    Se ha enviado un nuevo enlace de verificación a su dirección de correo electrónico.
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+
+                    <p>Antes de continuar, por favor revise su correo electrónico para obtener un enlace de verificación.</p>
+                    <p>Si no recibió el correo electrónico,</p>
+                    <form class="d-inline" method="POST" action="{% url 'projects:verification.resend' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-link p-0 m-0 align-baseline">
+                            haga clic aquí para solicitar otro
+                        </button>.
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

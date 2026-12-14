@@ -1,0 +1,92 @@
+<div class="space-y-6">
+    <!-- Nombre del proyecto -->
+    <div>
+        <label for="id_name" class="block text-sm font-medium text-gray-700">Nombre del Proyecto</label>
+        <input type="text" name="name" id="id_name" value="{{ form.name.value|default:'' }}"
+               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+        {% if form.name.errors %}
+            <p class="mt-1 text-sm text-red-600">{{ form.name.errors.0 }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Descripción -->
+    <div>
+        <label for="id_description" class="block text-sm font-medium text-gray-700">Descripción</label>
+        <textarea name="description" id="id_description" rows="4"
+                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ form.description.value|default:'' }}</textarea>
+        {% if form.description.errors %}
+            <p class="mt-1 text-sm text-red-600">{{ form.description.errors.0 }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Estado -->
+    <div>
+        <label for="id_status" class="block text-sm font-medium text-gray-700">Estado</label>
+        <select name="status" id="id_status" 
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+            <option value="activo" {% if form.status.value == 'activo' %}selected{% endif %}>Activo</option>
+            <option value="inactivo" {% if form.status.value == 'inactivo' %}selected{% endif %}>Inactivo</option>
+            <option value="completado" {% if form.status.value == 'completado' %}selected{% endif %}>Completado</option>
+            <option value="en_progreso" {% if form.status.value == 'en_progreso' %}selected{% endif %}>En Progreso</option>
+        </select>
+        {% if form.status.errors %}
+            <p class="mt-1 text-sm text-red-600">{{ form.status.errors.0 }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Fechas -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+            <label for="id_start_date" class="block text-sm font-medium text-gray-700">Fecha de Inicio</label>
+            <input type="date" name="start_date" id="id_start_date" 
+                   value="{% if form.start_date.value %}{{ form.start_date.value|date:'Y-m-d' }}{% endif %}"
+                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+            {% if form.start_date.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.start_date.errors.0 }}</p>
+            {% endif %}
+        </div>
+        <div>
+            <label for="id_expected_end_date" class="block text-sm font-medium text-gray-700">Fecha de Fin Esperada</label>
+            <input type="date" name="expected_end_date" id="id_expected_end_date" 
+                   value="{% if form.expected_end_date.value %}{{ form.expected_end_date.value|date:'Y-m-d' }}{% endif %}"
+                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+            {% if form.expected_end_date.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.expected_end_date.errors.0 }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Líder del Proyecto -->
+    <div>
+        <label for="id_leader_id" class="block text-sm font-medium text-gray-700">Líder del Proyecto</label>
+        <select name="leader_id" id="id_leader_id" 
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+            <option value="">Seleccione un líder</option>
+            {% for employee in employees %}
+                <option value="{{ employee.id }}" {% if form.leader_id.value == employee.id %}selected{% endif %}>
+                    {{ employee.name }} ({{ employee.role }})
+                </option>
+            {% endfor %}
+        </select>
+        {% if form.leader_id.errors %}
+            <p class="mt-1 text-sm text-red-600">{{ form.leader_id.errors.0 }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Miembros del Proyecto -->
+    <div>
+        <label for="id_members" class="block text-sm font-medium text-gray-700">Miembros del Proyecto</label>
+        <select name="members" id="id_members" multiple
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+            {% for employee in employees %}
+                <option value="{{ employee.id }}" {% if employee.id in form.members.value %}selected{% endif %}>
+                    {{ employee.name }} ({{ employee.role }})
+                </option>
+            {% endfor %}
+        </select>
+        <p class="mt-1 text-sm text-gray-500">Mantenga presionado Ctrl (Cmd en Mac) para seleccionar múltiples miembros</p>
+        {% if form.members.errors %}
+            <p class="mt-1 text-sm text-red-600">{{ form.members.errors.0 }}</p>
+        {% endif %}
+    </div>
+</div>

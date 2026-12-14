@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Crear Proyecto - Sistema de Proyectos{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+    <div class="max-w-3xl mx-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold text-gray-900">Crear Nuevo Proyecto</h1>
+            <a href="{% url 'projects:projects.index' %}" 
+               class="inline-flex items-center px-4 py-2 bg-gray-800 text-white rounded-md hover:bg-gray-700">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                Volver
+            </a>
+        </div>
+
+        {% if form.errors %}
+            <div class="alert-error">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-red-800">Se encontraron los siguientes errores:</h3>
+                        <ul class="mt-2 list-disc list-inside text-sm text-red-700">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <li>{{ field.label }}: {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <form method="POST" class="space-y-6">
+                {% csrf_token %}
+                {% include 'projects/form.html' %}
+
+                <div class="mt-8 border-t border-gray-200 pt-5">
+                    <div class="flex justify-end space-x-4">
+                        <a href="{% url 'projects:projects.index' %}" 
+                           class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                            <svg class="w-5 h-5 mr-2 -ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"/>
+                            </svg>
+                            Cancelar
+                        </a>
+                        <button type="submit" 
+                                class="inline-flex justify-center items-center px-8 py-3 border border-transparent text-base font-medium rounded-md shadow-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2">
+                            <svg class="w-6 h-6 mr-2 -ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span class="font-bold">Guardar Proyecto</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const startDate = document.getElementById('id_start_date');
+    const endDate = document.getElementById('id_expected_end_date');
+    const leaderId = document.getElementById('id_leader_id');
+    const members = document.getElementById('id_members');
+    
+    if (startDate && endDate) {
+        startDate.addEventListener('change', function() {
+            endDate.min = this.value;
+        });
+    }
+
+    if (leaderId && members) {
+        members.addEventListener('change', function() {
+            const selectedLeader = leaderId.value;
+            const selectedMembers = Array.from(this.selectedOptions).map(option => option.value);
+            
+            if (selectedLeader && !selectedMembers.includes(selectedLeader)) {
+                const option = new Option(
+                    leaderId.options[leaderId.selectedIndex].text,
+                    selectedLeader,
+                    false,
+                    true
+                );
+                this.add(option);
+            }
+        });
+
+        leaderId.addEventListener('change', function() {
+            const selectedLeader = this.value;
+            if (selectedLeader) {
+                let exists = false;
+                
+                Array.from(members.options).forEach(memberOption => {
+                    if (memberOption.value === selectedLeader) {
+                        memberOption.selected = true;
+                        exists = true;
+                    }
+                });
+
+                if (!exists) {
+                    const option = this.options[this.selectedIndex].cloneNode(true);
+                    members.add(option);
+                    option.selected = true;
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

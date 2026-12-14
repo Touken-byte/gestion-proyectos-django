@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Confirmar Contraseña</h4>
+                </div>
+
+                <div class="card-body">
+                    <p>Por favor, confirme su contraseña antes de continuar.</p>
+
+                    <form method="POST" action="{% url 'projects:password.confirm' %}">
+                        {% csrf_token %}
+
+                        <div class="row mb-3">
+                            <label for="password" class="col-md-4 col-form-label text-md-end">Contraseña</label>
+
+                            <div class="col-md-6">
+                                <input id="password" type="password" class="form-control {% if form.errors %}is-invalid{% endif %}" 
+                                       name="password" required autocomplete="current-password">
+
+                                {% if form.errors %}
+                                    <div class="invalid-feedback">
+                                        La contraseña es incorrecta.
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-0">
+                            <div class="col-md-8 offset-md-4">
+                                <button type="submit" class="btn btn-primary">
+                                    Confirmar Contraseña
+                                </button>
+
+                                <a class="btn btn-link" href="{% url 'projects:password.request' %}">
+                                    ¿Olvidó su contraseña?
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

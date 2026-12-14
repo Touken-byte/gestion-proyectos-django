@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Proyectos</title>
+</head>
+<body>
+    <h1>📁 Lista de Proyectos</h1>
+    <a href="{% url 'projects:home.index' %}">← Volver al Inicio</a>
+    <a href="{% url 'projects:projects.create' %}">➕ Nuevo Proyecto</a>
+    
+    <ul>
+    {% for project in projects %}
+        <li>
+            <strong>{{ project.name }}</strong> - {{ project.status }}
+            <a href="{% url 'projects:projects.show' project.id %}">Ver</a>
+            <a href="{% url 'projects:projects.edit' project.id %}">Editar</a>
+        </li>
+    {% empty %}
+        <li>No hay proyectos aún</li>
+    {% endfor %}
+    </ul>
+</body>
+</html>

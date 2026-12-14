@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tareas</title>
+</head>
+<body>
+    <h1>✅ Lista de Tareas</h1>
+    <a href="{% url 'projects:home.index' %}">← Volver al Inicio</a>
+    <a href="{% url 'projects:tasks.create' %}">➕ Nueva Tarea</a>
+    
+    <ul>
+    {% for task in tasks %}
+        <li>
+            <strong>{{ task.name }}</strong> - {{ task.status }}
+            (Proyecto: {{ task.project.name }})
+        </li>
+    {% empty %}
+        <li>No hay tareas aún</li>
+    {% endfor %}
+    </ul>
+</body>
+</html>
+
+{% extends 'base.html' %}
+
+{% block title %}Tareas - Sistema de Proyectos{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto py-8">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+        <h1 class="text-3xl font-extrabold text-indigo-800 flex items-center gap-2">
+            <span class="text-4xl">📝</span> Tareas
+        </h1>
+
+        {% if tasks %}
+            <a href="{% url 'projects:tasks.create' %}?project_id={{ tasks.0.project.id }}" class="flex items-center gap-2 bg-gradient-to-r from-pink-400 to-pink-600 text-white px-6 py-2 rounded-xl font-bold shadow-lg hover:from-pink-500 hover:to-pink-700 text-lg transition-all">
+                <span class="text-2xl">➕</span> Nueva Tarea
+            </a>
+        {% else %}
+            <a href="{% url 'projects:projects.index' %}" class="flex items-center gap-2 bg-gradient-to-r from-pink-400 to-pink-600 text-white px-6 py-2 rounded-xl font-bold shadow-lg hover:from-pink-500 hover:to-pink-700 text-lg transition-all">
+                <span class="text-2xl">➕</span> Crear Proyecto primero
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- FORMULARIO DE FILTRO -->
+    <div class="bg-white rounded-2xl shadow-2xl border border-pink-100 p-6 mb-8">
+        <h3 class="text-xl font-bold text-indigo-700 mb-4">Filtrar Tareas por Proyecto</h3>
+        <form method="GET" action="{% url 'projects:tasks.index' %}" class="flex flex-col md:flex-row gap-4 items-end">
+            <div class="flex-1">
+                <label for="project_id" class="block text-sm font-medium text-gray-700 mb-1">Proyecto</label>
+                <select name="project_id" id="project_id" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500">
+                    <option value="">Todos los proyectos</option>
+                    {% for project in projects %}
+                        <option value="{{ project.id }}" {% if request.GET.project_id == project.id|stringformat:"i" %}selected{% endif %}>
+                            {{ project.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex gap-2">
+                <button type="submit" class="bg-gradient-to-r from-pink-400 to-pink-600 text-white px-6 py-2 rounded-lg font-bold shadow hover:from-pink-500 hover:to-pink-700 transition-all">
+                    Filtrar
+                </button>
+                {% if request.GET.project_id %}
+                    <a href="{% url 'projects:tasks.index' %}" class="bg-gray-100 text-gray-800 px-6 py-2 rounded-lg font-bold shadow hover:bg-gray-200 transition-all">
+                        Limpiar Filtro
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- SECCIÓN TAREAS PRINCIPALES -->
+    <h2 class="text-2xl font-bold text-indigo-700 mb-4">Tareas Principales</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        {% for task in tasks %}
+            {% if not task.parent_task %}
+            <div class="bg-white rounded-2xl shadow-2xl border border-pink-100 p-6 flex flex-col gap-4 hover:scale-105 transition-all">
+                <div class="flex items-center gap-4">
+                    <span class="text-4xl">📝</span>
+                    <div>
+                        <div class="text-xl font-bold text-pink-900">{{ task.name }}</div>
+                        <div class="text-sm text-gray-500">{{ task.description|truncatewords:10 }}</div>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-1 mt-2">
+                    <div class="flex items-center gap-2 text-sm text-gray-700">
+                        <span class="text-lg">📁</span> 
+                        <span>Proyecto:</span> 
+                        <span class="font-semibold">{{ task.project.name }}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-gray-700">
+                        <span class="text-lg">📅</span> 
+                        <span>Vence:</span> 
+                        <span class="font-semibold">{{ task.due_date|date:"d/m/Y"|default:"Sin fecha" }}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-gray-700">
+                        <span class="text-lg">🔖</span> 
+                        <span>Estado:</span> 
+                        <span class="font-semibold">{{ task.status|title }}</span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    <a href="{% url 'projects:tasks.show' task.id %}" class="flex items-center gap-1 bg-blue-100 text-blue-800 px-3 py-1 rounded-lg font-semibold shadow hover:bg-blue-200 transition-all text-sm">👁️ Ver</a>
+                    <a href="{% url 'projects:tasks.edit' task.id %}" class="flex items-center gap-1 bg-yellow-100 text-yellow-900 px-3 py-1 rounded-lg font-semibold shadow hover:bg-yellow-200 transition-all text-sm">✏️ Editar</a>
+                    <form action="{% url 'projects:tasks.destroy' task.id %}" method="POST" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="flex items-center gap-1 bg-red-100 text-red-800 px-3 py-1 rounded-lg font-semibold shadow hover:bg-red-200 transition-all text-sm" onclick="return confirm('¿Estás seguro de eliminar esta tarea?')">🗑️ Eliminar</button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- SECCIÓN SUBTAREAS -->
+    <h2 class="text-2xl font-bold text-indigo-700 mb-4">Subtareas</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for subtask in tasks %}
+            {% if subtask.parent_task %}
+            <div class="bg-white rounded-2xl shadow-2xl border border-pink-100 p-6 flex flex-col gap-4 hover:scale-105 transition-all">
+                <div class="flex items-center gap-4">
+                    <span class="text-4xl">📝</span>
+                    <div>
+                        <div class="text-xl font-bold text-pink-900">{{ subtask.name }}</div>
+                        <div class="text-sm text-gray-500">{{ subtask.description|truncatewords:10 }}</div>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-1 mt-2">
+                    <div class="flex items-center gap-2 text-sm text-gray-700">
+                        <span class="text-lg">📁</span> 
+                        <span>Proyecto:</span> 
+                        <span class="font-semibold">{{ subtask.project.name }}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-gray-700">
+                        <span class="text-lg">🔗</span> 
+                        <span>Padre:</span> 
+                        <span class="font-semibold">{{ subtask.parent_task.name }}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-gray-700">
+                        <span class="text-lg">📅</span> 
+                        <span>Vence:</span> 
+                        <span class="font-semibold">{{ subtask.due_date|date:"d/m/Y"|default:"Sin fecha" }}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-gray-700">
+                        <span class="text-lg">🔖</span> 
+                        <span>Estado:</span> 
+                        <span class="font-semibold">{{ subtask.status|title }}</span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    <a href="{% url 'projects:tasks.show' subtask.id %}" class="flex items-center gap-1 bg-blue-100 text-blue-800 px-3 py-1 rounded-lg font-semibold shadow hover:bg-blue-200 transition-all text-sm">👁️ Ver</a>
+                    <a href="{% url 'projects:tasks.edit' subtask.id %}" class="flex items-center gap-1 bg-yellow-100 text-yellow-900 px-3 py-1 rounded-lg font-semibold shadow hover:bg-yellow-200 transition-all text-sm">✏️ Editar</a>
+                    <form action="{% url 'projects:tasks.destroy' subtask.id %}" method="POST" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="flex items-center gap-1 bg-red-100 text-red-800 px-3 py-1 rounded-lg font-semibold shadow hover:bg-red-200 transition-all text-sm" onclick="return confirm('¿Estás seguro de eliminar esta subtarea?')">🗑️ Eliminar</button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- Paginación -->
+    {% if is_paginated %}
+        <div class="mt-8 flex justify-center">
+            <nav class="inline-flex rounded-md shadow">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.project_id %}&project_id={{ request.GET.project_id }}{% endif %}" class="py-2 px-3 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 rounded-l-md">
+                        Anterior
+                    </a>
+                {% endif %}
+                
+                <span class="py-2 px-4 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+                    Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                </span>
+                
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if request.GET.project_id %}&project_id={{ request.GET.project_id }}{% endif %}" class="py-2 px-3 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 rounded-r-md">
+                        Siguiente
+                    </a>
+                {% endif %}
+            </nav>
+        </div>
+    {% endif %}
+
+    <div class="mt-6 flex gap-4">
+        <a href="{% url 'projects:reports.export.tasks' %}"
+           class="inline-flex items-center gap-2 bg-green-100 text-green-800 px-4 py-2 rounded-lg font-semibold shadow hover:bg-green-200 transition-all text-sm">
+            📥 Exportar Tareas CSV
+        </a>
+        <a href="{% url 'projects:reports.export.tasks.pdf' %}"
+           class="inline-flex items-center gap-2 bg-red-100 text-red-800 px-4 py-2 rounded-lg font-semibold shadow hover:bg-red-200 transition-all text-sm">
+            📄 Exportar Tareas PDF
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Árbol de Subtareas - Sistema de Proyectos{% endblock %}
+
+{% block content %}
+<section class="flex flex-col items-center justify-center min-h-[60vh] py-8">
+    <div class="w-full max-w-2xl mx-auto bg-white/90 rounded-3xl shadow-2xl border-4 border-yellow-200 p-8 animate-fade-in">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-3xl font-extrabold text-yellow-800 flex items-center gap-2">🌳 Árbol de Subtareas</h2>
+            <a href="{% url 'projects:tasks.hierarchy' %}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 text-sm">
+                VISTA JERARQUICA
+            </a>
+        </div>
+        <p class="text-yellow-500 mb-6 text-lg flex items-center gap-2">Visualiza el árbol completo de subtareas y su avance. <span class="text-2xl">🧩</span></p>
+        <div class="flex flex-col gap-4 items-center w-full">
+            {% if root_tasks %}
+                <div class="w-full">
+                    {% for task in root_tasks %}
+                        <div class="mb-6">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-xl">📝</span>
+                                <span class="font-bold text-lg text-yellow-900">{{ task.name }}</span>
+                                <span class="text-sm px-2 py-1 rounded-full bg-yellow-100 text-yellow-800 ml-2">{{ task.status|title }}</span>
+                                <span class="ml-4 text-sm font-semibold text-green-700">Avance: {{ progress_data|get_item:task.id }}%</span>
+                            </div>
+                            {% include 'tasks/partials/tree.html' with task=task level=1 %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-gray-500">No hay tareas raíz para mostrar el árbol.</div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

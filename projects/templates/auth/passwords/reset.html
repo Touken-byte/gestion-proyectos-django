@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Restablecer Contraseña</h4>
+                </div>
+
+                <div class="card-body">
+                    <form method="POST" action="{% url 'projects:password.update' %}">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="token" value="{{ token }}">
+
+                        <div class="row mb-3">
+                            <label for="email" class="col-md-4 col-form-label text-md-end">Correo Electrónico</label>
+
+                            <div class="col-md-6">
+                                <input id="email" type="email" class="form-control {% if form.errors.email %}is-invalid{% endif %}" 
+                                       name="email" value="{{ email|default:form.email.value|default:'' }}" 
+                                       required autocomplete="email" autofocus>
+
+                                {% if form.errors.email %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.errors.email %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="password" class="col-md-4 col-form-label text-md-end">Contraseña</label>
+
+                            <div class="col-md-6">
+                                <input id="password" type="password" class="form-control {% if form.errors.password1 %}is-invalid{% endif %}" 
+                                       name="password1" required autocomplete="new-password">
+
+                                {% if form.errors.password1 %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.errors.password1 %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="password-confirm" class="col-md-4 col-form-label text-md-end">Confirmar Contraseña</label>
+
+                            <div class="col-md-6">
+                                <input id="password-confirm" type="password" class="form-control" 
+                                       name="password2" required autocomplete="new-password">
+                            </div>
+                        </div>
+
+                        <div class="row mb-0">
+                            <div class="col-md-6 offset-md-4">
+                                <button type="submit" class="btn btn-primary">
+                                    Restablecer Contraseña
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

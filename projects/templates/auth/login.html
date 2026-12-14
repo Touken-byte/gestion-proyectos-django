@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+</head>
+<body>
+    <h1>Iniciar Sesión</h1>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    
+    <form method="post">
+        {% csrf_token %}
+        <div>
+            <label>Email:</label>
+            <input type="email" name="username" required>
+        </div>
+        <div>
+            <label>Contraseña:</label>
+            <input type="password" name="password" required>
+        </div>
+        <button type="submit">Login</button>
+    </form>
+    
+    <p><a href="{% url 'projects:password.request' %}">¿Olvidaste tu contraseña?</a></p>
+    <p><a href="{% url 'projects:register' %}">Registrarse</a></p>
+    {% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Iniciar Sesión</h4>
+                </div>
+
+                <div class="card-body">
+                    <form method="POST" action="{% url 'projects:login' %}">
+                        {% csrf_token %}
+
+                        <div class="row mb-3">
+                            <label for="email" class="col-md-4 col-form-label text-md-end">Correo Electrónico</label>
+
+                            <div class="col-md-6">
+                                <input id="email" type="email" class="form-control {% if form.errors %}is-invalid{% endif %}" 
+                                       name="username" value="{{ form.username.value|default:'' }}" 
+                                       required autocomplete="email" autofocus>
+
+                                {% if form.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.non_field_errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="password" class="col-md-4 col-form-label text-md-end">Contraseña</label>
+
+                            <div class="col-md-6">
+                                <input id="password" type="password" class="form-control {% if form.errors %}is-invalid{% endif %}" 
+                                       name="password" required autocomplete="current-password">
+
+                                {% if form.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.non_field_errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6 offset-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="remember" id="remember">
+                                    <label class="form-check-label" for="remember">
+                                        Recordarme
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-0">
+                            <div class="col-md-8 offset-md-4">
+                                <button type="submit" class="btn btn-primary">
+                                    Iniciar Sesión
+                                </button>
+
+                                <a class="btn btn-link" href="{% url 'projects:password.request' %}">
+                                    ¿Olvidó su contraseña?
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-8 offset-md-4">
+                                <p>¿No tienes cuenta? 
+                                    <a href="{% url 'projects:register' %}">Regístrate aquí</a>
+                                </p>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+</body>
+</html>

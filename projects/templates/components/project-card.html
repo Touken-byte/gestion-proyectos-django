@@ -1,0 +1,36 @@
+<div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200 hover:shadow-md transition-shadow">
+    <div class="flex justify-between items-start mb-4">
+        <div>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">
+                <a href="{% url 'projects:projects.show' project.id %}" class="hover:text-blue-600">
+                    {{ project.name }}
+                </a>
+            </h3>
+            <p class="text-gray-600 mb-3">{{ project.description|truncatewords:20 }}</p>
+        </div>
+        <span class="px-3 py-1 text-sm rounded-full font-medium
+            {% if project.status == 'completed' %} bg-green-100 text-green-800
+            {% elif project.status == 'in_progress' %} bg-blue-100 text-blue-800
+            {% elif project.status == 'on_hold' %} bg-yellow-100 text-yellow-800
+            {% else %} bg-gray-100 text-gray-800 {% endif %}">
+            {{ project.status|title }}
+        </span>
+    </div>
+    
+    <div class="flex justify-between items-center text-sm text-gray-500 mb-4">
+        <div class="flex items-center space-x-4">
+            <span>📅 {{ project.start_date|date:"d/m/Y" }}</span>
+            <span>🏁 {{ project.expected_end_date|date:"d/m/Y" }}</span>
+            <span>📝 {{ project.task_set.count }} tareas</span>
+        </div>
+    </div>
+    
+    <div class="flex space-x-2">
+        <a href="{% url 'projects:projects.show' project.id %}" 
+           class="btn-ghost text-sm">👁️ Ver</a>
+        <a href="{% url 'projects:projects.edit' project.id %}" 
+           class="btn-ghost text-sm">✏️ Editar</a>
+        <a href="{% url 'projects:projects.create_task' project.id %}" 
+           class="btn-primary text-sm">➕ Tarea</a>
+    </div>
+</div>
