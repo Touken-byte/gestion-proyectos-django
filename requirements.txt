@@ -1,4 +1,2 @@
-asgiref==3.10.0
-Django==5.2.8
-sqlparse==0.5.3
+Django
 mysqlclient
